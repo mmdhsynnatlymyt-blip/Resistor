@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تمرین مقاومت نوترونیک</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #ffffff;
+    color: #222;
+    font-family: Tahoma, "Segoe UI", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 26px 16px 50px;
+  }
+
+  h1 {
+    font-size: 27px;
+    margin: 0 0 6px;
+    color: #1b3a5c;
+    letter-spacing: .5px;
+  }
+  .subtitle {
+    color: #7a869a;
+    font-size: 13px;
+    margin-bottom: 22px;
+  }
+
+  /* ---------- کارت اصلی ---------- */
+  .app {
+    width: min(780px, 100%);
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 12px 34px rgba(20, 40, 80, .08);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- دکمه‌های حالت ---------- */
+  .modes {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .mode {
+    padding: 8px 15px;
+    border-radius: 10px;
+    border: 1px solid #d7dee8;
+    background: #f7f9fc;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    color: #3b4a5c;
+    transition: .18s;
+  }
+  .mode:hover { background: #eef3f9; }
+  .mode.active {
+    background: #1b3a5c;
+    color: #fff;
+    border-color: #1b3a5c;
+  }
+
+  /* ---------- صحنه نمایش مقاومت ---------- */
+  .stage {
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 45%, #fbfcfe, #f1f4f9);
+    border-radius: 14px;
+    border: 1px dashed #dbe3ee;
+    margin-bottom: 20px;
+    padding: 24px 16px;
+    overflow-x: auto;
+  }
+
+  /* ===== مقاومت سوراخ‌دار (PID) ===== */
+  .pth { display: flex; align-items: center; }
+
+  .pth .lead {
+    width: 70px;
+    height: 9px;
+    border-radius: 5px;
+    background: linear-gradient(180deg,
+      #eef2f6 0%, #c2ccd6 30%, #8d98a5 55%, #c8d1da 78%, #eef2f6 100%);
+    box-shadow: inset 0 0 3px rgba(0,0,0,.25);
+    z-index: 1;
+  }
+
+  .pth .body {
+    position: relative;
+    width: 260px;
+    height: 78px;
+    border-radius: 36px;
+    margin: 0 -8px;
+    z-index: 2;
+    overflow: hidden;
+    background: linear-gradient(180deg,
+      #cbb894 0%,
+      #f7efdd 14%,
+      #eadfc4 28%,
+      #d5c4a1 46%,
+      #a8906a 66%,
+      #9c845e 78%,
+      #cbb894 94%,
+      #ddcfae 100%);
+    box-shadow:
+      inset 0 0 14px rgba(120, 85, 40, .28),
+      0 10px 18px rgba(0, 0, 0, .13);
+  }
+
+  .band {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 16px;
+  }
+  .band::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg,
+      rgba(0,0,0,.30) 0%,
+      rgba(255,255,255,.55) 13%,
+      rgba(255,255,255,.18) 28%,
+      rgba(255,255,255,0) 42%,
+      rgba(0,0,0,.22) 68%,
+      rgba(0,0,0,.42) 82%,
+      rgba(0,0,0,.18) 95%,
+      rgba(0,0,0,.30) 100%);
+  }
+
+  /* ===== مقاومت SMD ===== */
+  .smd { display: flex; align-items: center; }
+
+  .smd .term {
+    width: 38px;
+    height: 96px;
+    border-radius: 7px;
+    z-index: 1;
+    background: linear-gradient(180deg,
+      #f6f8fa 0%, #cfd8e0 30%, #a2acb8 52%, #d7dee6 75%, #f2f5f8 100%);
+    box-shadow: inset 0 0 5px rgba(0,0,0,.22);
+  }
+
+  .smd .chip {
+    width: 178px;
+    height: 96px;
+    margin: 0 -10px;
+    z-index: 2;
+    position: relative;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    direction: ltr;
+    color: #f0f4f8;
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-shadow: 0 0 8px rgba(255,255,255,.45);
+    background:
+      linear-gradient(180deg,
+        rgba(255,255,255,.16) 0%,
+        rgba(255,255,255,0) 30%,
+        rgba(0,0,0,.25) 75%,
+        rgba(0,0,0,.45) 100%),
+      linear-gradient(180deg,
+        #4a5058 0%, #2c3138 25%, #1a1d21 55%, #2a2f35 80%, #3d434a 100%);
+    box-shadow:
+      inset 0 0 16px rgba(0, 0, 0, .7),
+      0 10px 18px rgba(0, 0, 0, .18);
+    overflow: hidden;
+  }
+
+  /* ---------- ناحیه پاسخ ---------- */
+  .answer-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    min-width: 190px;
+    max-width: 320px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1.5px solid #d7dee8;
+    font-family: inherit;
+    font-size: 16px;
+    text-align: center;
+    outline: none;
+    transition: .18s;
+    background: #fff;
+  }
+  input[type="text"]:focus {
+    border-color: #1b3a5c;
+    box-shadow: 0 0 0 3px rgba(27, 58, 92, .1);
+  }
+  input[type="text"]::placeholder { color: #a9b4c2; font-size: 14px; }
+
+  button.check {
+    padding: 12px 24px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    background: #1b3a5c;
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    transition: .18s;
+  }
+  button.check:hover { background: #24507e; }
+
+  button.check.ghost {
+    background: #fff;
+    color: #1b3a5c;
+    border: 1.5px solid #1b3a5c;
+  }
+  button.check.ghost:hover { background: #eef3f9; }
+
+  .feedback {
+    min-height: 28px;
+    margin-top: 16px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: bold;
+  }
+  .feedback.ok { color: #0a8a3c; }
+  .feedback.no { color: #c9302c; }
+  .feedback.hint { color: #7a869a; font-weight: normal; }
+
+  /* ---------- پنل معلق جدول ---------- */
+  .panel {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    width: 310px;
+    background: #fff;
+    border: 1px solid #dfe6ef;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(20, 40, 80, .16);
+    z-index: 100;
+    font-size: 12.5px;
+    user-select: none;
+    overflow: hidden;
+  }
+  .panel.hidden { display: none; }
+
+  .panel-header {
+    background: #1b3a5c;
+    color: #fff;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: move;
+    font-size: 13px;
+    touch-action: none;
+  }
+  .panel-header button {
+    background: rgba(255,255,255,.15);
+    border: none;
+    color: #fff;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+  }
+  .panel-header button:hover { background: rgba(255,255,255,.3); }
+
+  .panel-body {
+    padding: 10px 12px 14px;
+    max-height: 62vh;
+    overflow-y: auto;
+  }
+
+  .sec-title {
+    font-weight: bold;
+    color: #1b3a5c;
+    margin: 12px 0 6px;
+    font-size: 12.5px;
+    border-right: 3px solid #1b3a5c;
+    padding-right: 7px;
+  }
+  .sec-title:first-child { margin-top: 2px; }
+
+  .panel table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .panel td, .panel th {
+    padding: 4px 6px;
+    text-align: center;
+    border-bottom: 1px solid #eef2f7;
+  }
+  .panel th {
+    color: #7a869a;
+    font-weight: normal;
+    font-size: 11.5px;
+  }
+  .swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 1px solid #ccd4de;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .note {
+    color: #5a6675;
+    line-height: 1.9;
+    padding: 3px 4px;
+  }
+  .note b { color: #1b3a5c; }
+
+  .show-panel {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 99;
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: none;
+    background: #1b3a5c;
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(20, 40, 80, .22);
+    display: none;
+  }
+  .show-panel.visible { display: block; }
+
+  @media (max-width: 520px) {
+    h1 { font-size: 22px; }
+    .pth .body { width: 200px; height: 62px; }
+    .pth .lead { width: 46px; }
+    .band { width: 13px; }
+    .smd .chip { width: 140px; height: 78px; font-size: 30px !important; }
+    .smd .term { width: 28px; height: 78px; }
+    .panel { width: 260px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>تمرین مقاومت نوترونیک</h1>
+<div class="subtitle">مقدار مقاومت را بخوان و بنویس — درست یا غلط بودنش را می‌گوید</div>
+
+<div class="app">
+  <div class="modes">
+    <button class="mode active" data-mode="pth4">PID ۴ خط</button>
+    <button class="mode" data-mode="pth5">PID ۵ خط</button>
+    <button class="mode" data-mode="smd3">SMD ۳ رقمی</button>
+    <button class="mode" data-mode="smd4">SMD ۴ رقمی</button>
+  </div>
+
+  <div class="stage" id="stage"></div>
+
+  <div class="answer-row">
+    <input type="text" id="answer" dir="ltr" placeholder="مثلاً 4.7k یا 4700" autocomplete="off">
+    <button class="check" id="checkBtn">بررسی</button>
+    <button class="check ghost" id="newBtn">مقاومت جدید</button>
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<!-- پنل معلق جدول -->
+<div class="panel" id="panel">
+  <div class="panel-header" id="panelHeader">
+    <span>📋 راهنمای کدها</span>
+    <button id="closePanel">✕</button>
+  </div>
+  <div class="panel-body" id="panelBody"></div>
+</div>
+
+<button class="show-panel" id="showPanel">📋 جدول</button>
+
+<script>
+/* ================== داده‌های رنگ ================== */
+const colorNames = ['مشکی','قهوه‌ای','قرمز','نارنجی','زرد','سبز','آبی','بنفش','خاکستری','سفید'];
+const colorHex   = ['#000000','#7b3f00','#e01a1a','#f57c00','#f2d024','#109c46','#1668d8','#8a2be2','#9aa0a6','#ffffff'];
+const GOLD = '#d4af37', SILVER = '#c0c0c0';
+
+/* ================== ابزارها ================== */
+const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+/* ================== وضعیت ================== */
+let mode = 'pth4';
+let current = null;
+let locked = false;
+
+const stage    = document.getElementById('stage');
+const input    = document.getElementById('answer');
+const feedback = document.getElementById('feedback');
+const checkBtn = document.getElementById('checkBtn');
+const newBtn   = document.getElementById('newBtn');
+
+/* ================== تولید مقاومت ================== */
+function newResistor() {
+  locked = false;
+  input.value = '';
+  input.disabled = false;
+  checkBtn.disabled = false;
+  feedback.textContent = '';
+  feedback.className = 'feedback';
+  input.focus();
+
+  if (mode === 'pth4') {
+    const d1 = rand(1, 9);
+    const d2 = rand(0, 9);
+    const m  = rand(0, 4);
+    const value = (d1 * 10 + d2) * Math.pow(10, m);
+    const tol = pick([
+      { hex: GOLD,   t: 5 },
+      { hex: SILVER, t: 10 },
+      { hex: '#7b3f00', t: 1 },
+      { hex: '#e01a1a', t: 2 }
+    ]);
+    current = {
+      type: 'pth',
+      value,
+      tolerance: tol.t,
+      bands: [
+        { hex: colorHex[d1] },
+        { hex: colorHex[d2] },
+        { hex: colorHex[m] },
+        { hex: tol.hex }
+      ]
+    };
+  }
+
+  else if (mode === 'pth5') {
+    const d1 = rand(1, 9);
+    const d2 = rand(0, 9);
+    const d3 = rand(0, 9);
+    const m  = rand(0, 3);
+    const value = (d1 * 100 + d2 * 10 + d3) * Math.pow(10, m);
+    const tol = pick([
+      { hex: '#7b3f00', t: 1 },
+      { hex: '#e01a1a', t: 2 },
+      { hex: '#109c46', t: 0.5 },
+      { hex: '#1668d8', t: 0.25 },
+      { hex: '#8a2be2', t: 0.1 }
+    ]);
+    current = {
+      type: 'pth',
+      value,
+      tolerance: tol.t,
+      bands: [
+        { hex: colorHex[d1] },
+        { hex: colorHex[d2] },
+        { hex: colorHex[d3] },
+        { hex: colorHex[m] },
+        { hex: tol.hex }
+      ]
+    };
+  }
+
+  else if (mode === 'smd3') {
+    // ۲۰٪ شانس کد R (مثل 4R7)
+    if (Math.random() < 0.2) {
+      const a = rand(1, 9);
+      const b = rand(1, 9);
+      const value = parseFloat(a + '.' + b);
+      current = {
+        type: 'smd',
+        value,
+        tolerance: 1,
+        code: a + 'R' + b
+      };
+    } else {
+      const a = rand(1, 9);
+      const b = rand(0, 9);
+      const c = rand(0, 6);
+      const value = (a * 10 + b) * Math.pow(10, c);
+      current = {
+        type: 'smd',
+        value,
+        tolerance: 1,
+        code: '' + a + b + c
+      };
+    }
+  }
+
+  else { // smd4
+    const a = rand(1, 9);
+    const b = rand(0, 9);
+    const c = rand(0, 9);
+    const d = rand(0, 4);
+    const value = (a * 100 + b * 10 + c) * Math.pow(10, d);
+    current = {
+      type: 'smd',
+      value,
+      tolerance: 1,
+      code: '' + a + b + c + d
+    };
+  }
+
+  render();
+}
+
+/* ================== رندر ================== */
+function render() {
+  if (current.type === 'pth') {
+    const positions = current.bands.length === 4
+      ? [17, 31, 45, 72]
+      : [15, 27, 39, 51, 76];
+
+    stage.innerHTML = `
+      <div class="pth">
+        <div class="lead"></div>
+        <div class="body">
+          ${current.bands.map((b, i) =>
+            `<div class="band" style="left:${positions[i]}%;background:${b.hex}"></div>`
+          ).join('')}
+        </div>
+        <div class="lead"></div>
+      </div>`;
+  } else {
+    const fontSize = current.code.length >= 4 ? 34 : 42;
+    stage.innerHTML = `
+      <div class="smd">
+        <div class="term"></div>
+        <div class="chip" style="font-size:${fontSize}px">${current.code}</div>
+        <div class="term"></div>
+      </div>`;
+  }
+}
+
+/* ================== تجزیه مقدار ورودی ================== */
+function parseValue(raw) {
+  if (raw == null) return NaN;
+  let s = String(raw).trim().toLowerCase();
+
+  // تبدیل ارقام فارسی/عربی به انگلیسی
+  s = s.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  s = s.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+
+  s = s.replace(/\s+/g, '');
+  s = s.replace(/(اهم|أوم|ohm|ohms|Ω|ω)/g, '');
+
+  if (!s) return NaN;
+
+  // حالت 4R7 / 4k7 / 1M5
+  let m = s.match(/^(\d+)([rkm])(\d+)$/);
+  if (m) {
+    const mult = { r: 1, k: 1e3, m: 1e6 }[m[2]];
+    return parseFloat(m[1] + '.' + m[3]) * mult;
+  }
+
+  // حالت 4.7k / 4700 / 4.7
+  m = s.match(/^(\d+(?:\.\d+)?)([rkm]?)$/);
+  if (m) {
+    const mult = { r: 1, k: 1e3, m: 1e6, '': 1 }[m[2]];
+    return parseFloat(m[1]) * mult;
+  }
+
+  return NaN;
+}
+
+/* ================== قالب‌بندی مقدار ================== */
+function fmt(v) {
+  let num, unit;
+  if (v >= 1e6)      { num = v / 1e6; unit = 'MΩ'; }
+  else if (v >= 1e3) { num = v / 1e3; unit = 'kΩ'; }
+  else               { num = v;       unit = 'Ω';  }
+
+  let s = num.toFixed(3).replace(/\.?0+$/, '');
+  return s + ' ' + unit;
+}
+
+/* ================== بررسی پاسخ ================== */
+function check() {
+  if (locked || !current) return;
+
+  const val = parseValue(input.value);
+  if (isNaN(val)) {
+    feedback.className = 'feedback hint';
+    feedback.textContent = '⚠ مقدار را درست وارد کن (مثلاً 4.7k یا 4700)';
+    return;
+  }
+
+  const correct = Math.abs(val - current.value) <= Math.max(1e-9, current.value * 1e-9);
+
+  if (correct) {
+    feedback.className = 'feedback ok';
+    feedback.textContent = '✔ درست است!   ' + fmt(current.value) +
+      (current.tolerance ? '   ±' + current.tolerance + '٪' : '');
+    locked = true;
+    input.disabled = true;
+    checkBtn.disabled = true;
+    setTimeout(() => newResistor(), 1100);
+  } else {
+    feedback.className = 'feedback no';
+    feedback.textContent = '✘ اشتباه است — جواب درست: ' + fmt(current.value) +
+      (current.tolerance ? '   ±' + current.tolerance + '٪' : '');
+  }
+}
+
+/* ================== رویدادها ================== */
+document.querySelectorAll('.mode').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.mode;
+    newResistor();
+  });
+});
+
+checkBtn.addEventListener('click', check);
+newBtn.addEventListener('click', newResistor);
+
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (locked) newResistor();
+    else check();
+  }
+});
+
+/* ================== ساخت پنل جدول ================== */
+function buildPanel() {
+  const body = document.getElementById('panelBody');
+  let html = '';
+
+  html += '<div class="sec-title">کد رنگی مقاومت (PID)</div>';
+  html += '<table><tr><th>عدد</th><th>رنگ</th><th>نمونه</th></tr>';
+  for (let i = 0; i < 10; i++) {
+    html += `<tr><td>${i}</td><td>${colorNames[i]}</td>
+             <td><span class="swatch" style="background:${colorHex[i]}"></span></td></tr>`;
+  }
+  html += '</table>';
+
+  html += '<div class="sec-title">ضریب (Multiplier)</div>';
+  html += '<table>';
+  html += '<tr><td>طلا</td><td>×۰٫۱</td><td><span class="swatch" style="background:#d4af37"></span></td></tr>';
+  html += '<tr><td>نقره</td><td>×۰٫۰۱</td><td><span class="swatch" style="background:#c0c0c0"></span></td></tr>';
+  html += '</table>';
+  html += '<div class="note">سایر رنگ‌ها = عددِ همان رنگ به‌عنوان توان ۱۰</div>';
+
+  html += '<div class="sec-title">خطا (Tolerance)</div>';
+  html += '<table>';
+  html += '<tr><td>قهوه‌ای</td><td>±۱٪</td><td><span class="swatch" style="background:#7b3f00"></span></td></tr>';
+  html += '<tr><td>قرمز</td><td>±۲٪</td><td><span class="swatch" style="background:#e01a1a"></span></td></tr>';
+  html += '<tr><td>سبز</td><td>±۰٫۵٪</td><td><span class="swatch" style="background:#109c46"></span></td></tr>';
+  html += '<tr><td>آبی</td><td>±۰٫۲۵٪</td><td><span class="swatch" style="background:#1668d8"></span></td></tr>';
+  html += '<tr><td>بنفش</td><td>±۰٫۱٪</td><td><span class="swatch" style="background:#8a2be2"></span></td></tr>';
+  html += '<tr><td>طلا</td><td>±۵٪</td><td><span class="swatch" style="background:#d4af37"></span></td></tr>';
+  html += '<tr><td>نقره</td><td>±۱۰٪</td><td><span class="swatch" style="background:#c0c0c0"></span></td></tr>';
+  html += '</table>';
+
+  html += '<div class="sec-title">کد SMD</div>';
+  html += '<div class="note"><b>۳ رقمی:</b> دو رقم اول × ۱۰<sup>رقم سوم</sup><br>مثال: 472 = ۴۷۰۰Ω = ۴٫۷kΩ</div>';
+  html += '<div class="note"><b>۴ رقمی:</b> سه رقم اول × ۱۰<sup>رقم چهارم</sup><br>مثال: 4701 = ۴۷۰۰Ω = ۴٫۷kΩ</div>';
+  html += '<div class="note"><b>حرف R:</b> ممیز<br>مثال: 4R7 = ۴٫۷Ω ، 2R2 = ۲٫۲Ω</div>';
+
+  body.innerHTML = html;
+}
+
+/* ================== جابه‌جایی پنل ================== */
+const panel = document.getElementById('panel');
+const panelHeader = document.getElementById('panelHeader');
+const closePanel = document.getElementById('closePanel');
+const showPanel = document.getElementById('showPanel');
+
+let dragging = false, offX = 0, offY = 0;
+
+function startDrag(x, y) {
+  const r = panel.getBoundingClientRect();
+  offX = x - r.left;
+  offY = y - r.top;
+  dragging = true;
+}
+
+function moveDrag(x, y) {
+  if (!dragging) return;
+  let nx = x - offX;
+  let ny = y - offY;
+  nx = Math.max(0, Math.min(window.innerWidth  - panel.offsetWidth,  nx));
+  ny = Math.max(0, Math.min(window.innerHeight - panel.offsetHeight, ny));
+  panel.style.left = nx + 'px';
+  panel.style.top  = ny + 'px';
+}
+
+panelHeader.addEventListener('mousedown', e => {
+  if (e.target.tagName === 'BUTTON') return;
+  startDrag(e.clientX, e.clientY);
+  e.preventDefault();
+});
+document.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+document.addEventListener('mouseup', () => dragging = false);
+
+panelHeader.addEventListener('touchstart', e => {
+  if (e.target.tagName === 'BUTTON') return;
+  const t = e.touches[0];
+  startDrag(t.clientX, t.clientY);
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!dragging) return;
+  const t = e.touches[0];
+  moveDrag(t.clientX, t.clientY);
+}, { passive: true });
+document.addEventListener('touchend', () => dragging = false);
+
+closePanel.addEventListener('click', () => {
+  panel.classList.add('hidden');
+  showPanel.classList.add('visible');
+});
+showPanel.addEventListener('click', () => {
+  panel.classList.remove('hidden');
+  showPanel.classList.remove('visible');
+});
+
+/* ================== شروع ================== */
+buildPanel();
+newResistor();
+</script>
+</body>
+</html>
